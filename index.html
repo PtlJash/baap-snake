@@ -443,6 +443,8 @@
         function startGame() {
             initAudio();
             initGame();
+            const nagin = document.getElementById('naginAudio');
+            if (nagin) nagin.play().catch(e => console.log("Audio play blocked:", e));
             gameState = 'PLAYING';
             startOverlay.classList.add('hidden');
             gameoverOverlay.classList.add('hidden');
