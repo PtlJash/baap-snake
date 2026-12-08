@@ -265,6 +265,27 @@
             .overlay p { font-size: 0.85rem; }
             .btn { padding: 12px 26px; font-size: 0.95rem; }
         }
+    
+        /* ---------- mobile joystick ---------- */
+        #joystick {
+            position: fixed; left: clamp(12px, 4vw, 30px); bottom: clamp(12px, 4vh, 30px);
+            width: clamp(108px, 30vw, 150px); height: clamp(108px, 30vw, 150px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 50%, rgba(217,119,6,0.18), rgba(0,0,0,0.35));
+            border: 2px solid rgba(251,191,36,0.5);
+            box-shadow: 0 0 24px rgba(217,119,6,0.45), inset 0 0 18px rgba(0,0,0,0.55);
+            z-index: 80; touch-action: none; display: none;
+            user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+        }
+        #joystick.touch { display: block; }
+        #joystick.touch.off { display: none !important; }
+        #joystick .joy-knob {
+            position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+            width: 44%; height: 44%; border-radius: 50%; pointer-events: none;
+            background: radial-gradient(circle at 40% 35%, #fde68a, #d97706);
+            border: 2px solid rgba(0,0,0,0.35);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.5), 0 0 16px rgba(251,191,36,0.55);
+        }
     </style>
 </head>
 <body>
@@ -286,6 +307,8 @@
         <div class="canvas-wrapper">
             <canvas id="gameCanvas" width="800" height="500"></canvas>
             
+            <div id="joystick" class="off"><div class="joy-knob"></div></div>
+
             <div id="start-overlay" class="overlay">
                 <h2>THE GREAT BAAP SNAKE 💩</h2>
                 <p>Guide Divit the snake with your **Mouse or Touch**. Eat **5 Poops** to reveal the legendary form of  <b>SAAP&nbsp;WITH&nbsp;28&nbsp;BAAP</b>! 🐍💩</p>
@@ -424,8 +447,68 @@
             startOverlay.classList.add('hidden');
             gameoverOverlay.classList.add('hidden');
             hideReveal();
+            joyReset();
+            if (joystick) joystick.classList.remove('off');
             requestAnimationFrame(gameLoop);
         }
+
+        // ---------- mobile joystick ----------
+        const joystick = document.getElementById('joystick');
+        function detectTouch() {
+            return (window.matchMedia && (window.matchMedia('(any-pointer: coarse)').matches
+                    || window.matchMedia('(pointer: coarse)').matches))
+                || (navigator.maxTouchPoints || 0) > 0;
+        }
+        let touchCapable = detectTouch();
+        function enableJoystickIfTouch() {
+            touchCapable = touchCapable || detectTouch();
+            if (touchCapable) joystick.classList.add('touch');
+        }
+        enableJoystickIfTouch();
+        // Re-check after load/EMulation settles (harness & some browsers report coarse late)
+        window.addEventListener('load', enableJoystickIfTouch);
+        setTimeout(enableJoystickIfTouch, 300);
+        setTimeout(enableJoystickIfTouch, 900);
+        setTimeout(enableJoystickIfTouch, 1600);
+        window.addEventListener('touchstart', () => { touchCapable = true; enableJoystickIfTouch(); }, { once: true, passive: true });
+        const joyKnob = joystick.querySelector('.joy-knob');
+        let joyActive = false, joyVec = { x: 0, y: 0 };
+        const JOY_RADIUS = 44; // px knob travel
+
+        function joySetFromPointer(cx, cy) {
+            const rect = joystick.getBoundingClientRect();
+            const bcx = rect.left + rect.width / 2;
+            const bcy = rect.top + rect.height / 2;
+            let dx = cx - bcx, dy = cy - bcy;
+            const mag = Math.hypot(dx, dy);
+            const clamped = Math.min(mag, JOY_RADIUS);
+            if (mag > 0.001) {
+                const nx = dx / mag, ny = dy / mag;
+                dx = nx * clamped; dy = ny * clamped;
+            }
+            joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+            if (clamped > 6) { joyVec.x = dx; joyVec.y = dy; }
+            else { joyVec.x = 0; joyVec.y = 0; }
+        }
+        function joyReset() {
+            joyActive = false; joyVec = { x: 0, y: 0 };
+            joyKnob.style.transform = 'translate(-50%, -50%)';
+        }
+        joystick.addEventListener('pointerdown', e => {
+            if (gameState !== 'PLAYING') return;
+            joyActive = true;
+            joystick.setPointerCapture(e.pointerId);
+            joySetFromPointer(e.clientX, e.clientY);
+            e.preventDefault();
+        });
+        joystick.addEventListener('pointermove', e => {
+            if (!joyActive) return;
+            joySetFromPointer(e.clientX, e.clientY);
+            e.preventDefault();
+        });
+        const endJoy = e => { joyReset(); };
+        joystick.addEventListener('pointerup', endJoy);
+        joystick.addEventListener('pointercancel', endJoy);
 
         startBtn.addEventListener('click', startGame);
         restartBtn.addEventListener('click', startGame);
@@ -483,6 +566,8 @@
             }
             const r = document.getElementById('baap-reveal');
             if (r) r.classList.remove('hidden');
+            joyReset();
+            if (joystick) joystick.classList.add('off');
             spawnPrankBurst();
         }
 
@@ -516,10 +601,14 @@
             if (gameState !== 'PLAYING') return;
 
             const head = snake[0];
-            const dx = mouseX - head.x;
-            const dy = mouseY - head.y;
-            if (Math.hypot(dx, dy) > 4) {
-                targetAngle = Math.atan2(dy, dx);
+            if (joyActive && (joyVec.x !== 0 || joyVec.y !== 0)) {
+                targetAngle = Math.atan2(joyVec.y, joyVec.x);
+            } else {
+                const dx = mouseX - head.x;
+                const dy = mouseY - head.y;
+                if (Math.hypot(dx, dy) > 4) {
+                    targetAngle = Math.atan2(dy, dx);
+                }
             }
 
             let diff = targetAngle - headAngle;
@@ -533,6 +622,8 @@
             if (nextX < 15 || nextX > canvas.width - 15 || nextY < 15 || nextY > canvas.height - 15) {
                 gameState = 'GAMEOVER';
                 gameoverOverlay.classList.remove('hidden');
+                joyReset();
+                if (joystick) joystick.classList.add('off');
                 return;
             }
 
