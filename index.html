@@ -302,12 +302,12 @@
         <header>
             <div class="title-area">
                 <h1>The Great Baap Snake 💩</h1>
-                <p>Feed Divit 5 Poops</p>
+                <p>Feed Divit 3 Poops</p>
             </div>
             <div class="stats-area">
                 <div class="stat-box">
                     <div class="stat-label">Poops Eaten</div>
-                    <div class="stat-value" id="score">0 / 5</div>
+                    <div class="stat-value" id="score">0 / 3</div>
                 </div>
             </div>
         </header>
@@ -319,19 +319,17 @@
 
             <div id="start-overlay" class="overlay">
                 <h2>THE GREAT BAAP SNAKE 💩</h2>
-                <p>Guide Divit the snake with your **Mouse or Touch**. Eat **5 Poops** to reveal the legendary form of  <b>SAAP&nbsp;WITH&nbsp;28&nbsp;BAAP</b>! 🐍💩</p>
+                <p>Guide Divit the snake with your **Mouse or Touch**. Eat **3 Poops** to reveal the legendary form of  <b>SAAP&nbsp;WITH&nbsp;28&nbsp;BAAP</b>! 🐍💩</p>
                 <button class="btn" id="start-btn">Start Game</button>
                 <div class="controls-hint">
                     <span>Steer: <span class="key">Move Mouse / Drag Finger</span></span>
                 </div>
-                <div class="credit">Made by <b>Jash</b> &amp; <b>Vedant</b></div>
             </div>
 
             <div id="gameover-overlay" class="overlay hidden">
                 <h2>OOPS! DIVIT CRASHED!</h2>
                 <p>You hit the wall or your tail! Try again.</p>
                 <button class="btn" id="restart-btn">Try Again</button>
-                <div class="credit">Made by <b>Jash</b> &amp; <b>Vedant</b></div>
             </div>
 
             <div id="baap-reveal" class="hidden">
@@ -339,7 +337,6 @@
                 <h2 class="baap-title">SAAP WITH 28 BAAP</h2>
                 <p class="baap-sub">Divit the snake has awakened! 🐍💩</p>
                 <button id="baap-again">Play Again</button>
-                <div class="credit" style="margin-top:2px;">Made by <b>Jash</b> &amp; <b>Vedant</b></div>
             </div>
             <footer class="credit" style="margin-top: 16px; text-align: center;">
                 Credits: <b>Jash</b> &amp; <b>Vedant</b>
@@ -442,7 +439,7 @@
             headAngle = -Math.PI / 2;
             targetAngle = -Math.PI / 2;
             score = 0;
-            scoreEl.textContent = '0 / 5';
+            scoreEl.textContent = '0 / 3';
             spawnFood();
             particlesFX = [];
         }
@@ -667,9 +664,9 @@
             if (Math.hypot(snake[0].x - food.x, snake[0].y - food.y) < 25) {
                 playEatSound();
                 score += 1;
-                scoreEl.textContent = `${score} / 5`;
+                scoreEl.textContent = `${score} / 3`;
 
-                if (score >= 5) {
+                if (score >= 3) {
                     for(let i=0; i<30; i++) particlesFX.push({x:snake[0].x, y:snake[0].y, size:Math.random()*6+2, color:'#fb923c', alpha:1, vx:(Math.random()-0.5)*10, vy:(Math.random()-0.5)*10});
                     triggerReveal();
                     return;
