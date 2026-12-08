@@ -266,6 +266,14 @@
             .btn { padding: 12px 26px; font-size: 0.95rem; }
         }
     
+        .credit {
+            margin-top: 14px;
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .credit b { color: #fbbf24; font-weight: 700; }
         /* ---------- mobile joystick ---------- */
         #joystick {
             position: fixed; left: clamp(12px, 4vw, 30px); bottom: clamp(12px, 4vh, 30px);
@@ -316,12 +324,14 @@
                 <div class="controls-hint">
                     <span>Steer: <span class="key">Move Mouse / Drag Finger</span></span>
                 </div>
+                <div class="credit">Made by <b>Jash</b> &amp; <b>Vedant</b></div>
             </div>
 
             <div id="gameover-overlay" class="overlay hidden">
                 <h2>OOPS! DIVIT CRASHED!</h2>
                 <p>You hit the wall or your tail! Try again.</p>
                 <button class="btn" id="restart-btn">Try Again</button>
+                <div class="credit">Made by <b>Jash</b> &amp; <b>Vedant</b></div>
             </div>
 
             <div id="baap-reveal" class="hidden">
@@ -329,9 +339,10 @@
                 <h2 class="baap-title">SAAP WITH 28 BAAP</h2>
                 <p class="baap-sub">Divit the snake has awakened! 🐍💩</p>
                 <button id="baap-again">Play Again</button>
+                <div class="credit" style="margin-top:2px;">Made by <b>Jash</b> &amp; <b>Vedant</b></div>
             </div>
-            <footer style="margin-top: 15px; font-size: 0.75rem; color: var(--text-muted);">
-                Credits: Jash & Vedant
+            <footer class="credit" style="margin-top: 16px; text-align: center;">
+                Credits: <b>Jash</b> &amp; <b>Vedant</b>
             </footer>
         </div>
     </div>
